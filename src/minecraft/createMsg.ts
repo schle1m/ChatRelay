@@ -32,6 +32,7 @@ function createMessage(params: Text, Minecraft: Minecraft): string {
                     break;
                 case "§e%multiplayer.player.changeToSkin§r":
                     final = `**${params.ParameterList[0]} has changed their Skin.**`
+                    break;
                 default: 
                     console.warn(`Unhandled translate Message`, params)
                 }
