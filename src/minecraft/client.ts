@@ -4,7 +4,7 @@ import { getDestination } from "../../proto/common/util";
 import version from "../../proto/src/protocol/version.json";
 import { Titles, Authflow } from "prismarine-auth";
 import type { Discord as DiscordClient } from "../discord/client";
-import type {Destination} from "../types"
+import type {config, Destination} from "../types"
 import createMessage from "./createMsg"
 
 type GetDestination = (input: any) => Promise<Destination>;
@@ -14,10 +14,12 @@ const getDes = getDestination as GetDestination;
 export class Minecraft {
     client: Client;
     discord: DiscordClient;
+    config: config
     info: {selfEId: string, selfXuid: string};
 
     private constructor(destinationData: Destination, authDir: string, discord: DiscordClient) {
         this.discord = discord;
+        this.config = discord.config
         this.client = createClient({
             host: destinationData.host,
             port: destinationData.port,
@@ -36,8 +38,7 @@ export class Minecraft {
         })
         this.info = {selfEId: "", selfXuid: ""};
         this.client.on("Kick", ({ Params }) => {
-            const message = Params.Messages === "DisconnectPacketMessages" ? Params.Message || Params.Reason : Params.Reason;
-            console.error(`Kicked by server: ${message}`);
+            console.error(`Kicked by server: ${JSON.stringify(Params, null , 2)}`);
         })
         this.client.on("PlayStatus", async ({Params}) => {
             switch (Params.Status) {
@@ -88,15 +89,16 @@ export class Minecraft {
 
     async sendMc(author: string, content: string) {
         const message = `§2${author}: §f${content}`
-        this.client.write("Text", {
-            Localize: false,
-            Body: "AuthorAndMessage",
-            MessageType: "chat",
-            PlayerName: "",
-            Message: message,
-            SenderSXUID: "",
-            PlatformId: "",
-            FilteredMessage: undefined,
+        this.client.write("CommandRequest", {
+            Command: `/me ${message}`,
+            Origin: {
+                Type: "Player",
+                UUID: "",
+                RequestId: "",
+                PlayerId: BigInt(this.info.selfEId)
+            },
+            IsInternal: false,
+            Version: "Latest"
         })
     }
 }
