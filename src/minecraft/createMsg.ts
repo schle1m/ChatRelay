@@ -4,7 +4,6 @@ import { Minecraft } from "./client";
 function createMessage(params: Text, Minecraft: Minecraft): string {
     let final = "";
     if (params.Body === "AuthorAndMessage") {
-        console.log(Minecraft.info)
         if (params.SenderSXUID === Minecraft.info.selfXuid) return "";
         const author = params.PlayerName || "Unknown"
         const message = params.Message
@@ -31,6 +30,8 @@ function createMessage(params: Text, Minecraft: Minecraft): string {
                 case "chat.type.sleeping":
                     final = `**${params.ParameterList[0]} is sleeping in a bed. To skip to dawn, ${params.ParameterList[1]} Players need to sleep in Beds at the same time.**`
                     break;
+                case "§e%multiplayer.player.changeToSkin§r":
+                    final = `**${params.ParameterList[0]} has changed their Skin.**`
                 default: 
                     console.warn(`Unhandled translate Message`, params)
                 }
