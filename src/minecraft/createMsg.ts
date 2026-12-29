@@ -9,7 +9,35 @@ function createMessage(params: Text, Minecraft: Minecraft): string {
         const author = params.PlayerName || "Unknown"
         const message = params.Message
         final = `**<${author.replace("§r", "")}>** ${message}`
-    }   
+    } else if (params.Body === "MessageOnly") {
+        if (params.MessageType === "textObject") {
+            const text = JSON.parse(params.Message).rawtext[0].text;
+            const [author, message] = text.replaceAll("§r", "").split(": ")
+            if (message && author) {
+                final = `**<${author.replace("§r", "")}>** ${message}`
+            } else if (author) {
+                final = `**${author}**`;
+            }
+        }
+    } else if (params.Body === "MessageAndParams") {
+        if (params.MessageType === "translate") {
+            switch (params.Message) {
+                case "§e%multiplayer.player.joined.realms":
+                    final = `**${params.ParameterList[0]} Joined the Realm**`
+                    break;
+                case "§e%multiplayer.player.left.realms": 
+                    final = `**${params.ParameterList[0]} Left the Realm**`
+                    break;
+                case "chat.type.sleeping":
+                    final = `**${params.ParameterList[0]} is sleeping in a bed. To skip to dawn, ${params.ParameterList[1]} Players need to sleep in Beds at the same time.**`
+                    break;
+                default: 
+                    console.warn(`Unhandled translate Message`, params)
+                }
+        }
+    } else {
+        console.log(params)
+    }
     return final;
 }
 

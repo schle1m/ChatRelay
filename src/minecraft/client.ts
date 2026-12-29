@@ -67,7 +67,6 @@ export class Minecraft {
             for (const record of Params.Entries) {
                 if (record.EntriesType  === "AddEntry") {
                     if (String(record.ActorUniqueID) === this.info.selfEId) {
-                        console.log(record.XBLXUID)
                         this.info.selfXuid = String(record.XBLXUID)
                     }
                 }
