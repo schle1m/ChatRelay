@@ -6,6 +6,7 @@ import { Titles, Authflow } from "prismarine-auth";
 import type { Discord as DiscordClient } from "../discord/client";
 import type {config, Destination} from "../types"
 import createMessage from "./createMsg"
+import { setAntiAfkPosition, startAntiAfk } from "./util/antiAfk";
 
 type GetDestination = (input: any) => Promise<Destination>;
 
@@ -63,6 +64,12 @@ export class Minecraft {
         })
         this.client.on("StartGame",({Params}) => {
             this.info.selfEId = String(Params.EntityID)
+            setAntiAfkPosition(this.client, {
+                X: Params.Position.X,
+                Y: Params.Position.Y,
+                Z: Params.Position.Z
+            });
+            startAntiAfk(this.client);
         })
         this.client.on("PlayerList", ({Params}) => {
             for (const record of Params.Entries) {
