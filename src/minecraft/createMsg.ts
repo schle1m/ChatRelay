@@ -15,7 +15,7 @@ function createMessage(params: Text, Minecraft: Minecraft): string {
             if (message && author) {
                 final = `**<${author.replace("§r", "")}>** ${message}`
             } else if (author) {
-                final = `**${author}**`;
+                final = `**${author.replace(/§[a-z0-9]/gi, "")}**`;
             }
         }
     } else if (params.Body === "MessageAndParams") {
