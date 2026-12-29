@@ -1,6 +1,8 @@
 import type { Text } from "../../proto/types/packets";
 import { Minecraft } from "./client";
 
+let last: string[] = []
+
 function createMessage(params: Text, Minecraft: Minecraft): string {
     let final = "";
     if (params.Body === "AuthorAndMessage") {
@@ -39,6 +41,15 @@ function createMessage(params: Text, Minecraft: Minecraft): string {
         }
     } else {
         console.log(params)
+    }
+    if (last.includes(final)) {
+        console.warn(`Blocked Spam`, final)
+        return "";
+    }
+
+    last.push(final);
+    if (last.length > 10) {
+        last.shift();
     }
     return final;
 }
