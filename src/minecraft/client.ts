@@ -85,7 +85,7 @@ export class Minecraft {
         this.discord.client.on("messageCreate", async (message) => {
             if (message.channelId !== this.discord.config.discordRelayChannel) return;
             if (message.author && message.content) {
-                await this.sendMc(message.author.username, message.content)
+                await this.sendMc(message.content, message.author.username)
             }
         })
     }

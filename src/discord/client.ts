@@ -1,4 +1,4 @@
-import { Channel, Client, EmbedBuilder, TextChannel } from "discord.js";
+import {  Client, EmbedBuilder, TextChannel } from "discord.js";
 import { config } from "../types";
 
 export interface Discord {
@@ -23,6 +23,8 @@ export class Discord {
             if (!channel || !channel.isTextBased()) return
 
             this.relayChannel = channel as TextChannel;
+
+            this.relayChannel.send({embeds: [new EmbedBuilder().setTitle("Relay Started").setDescription("Discord <-> Minecraft Chat goes in this Channel")]})
         })
     }
 
