@@ -64,6 +64,7 @@ export class Minecraft {
         })
         this.client.on("StartGame",({Params}) => {
             this.info.selfEId = String(Params.EntityID)
+            this.sendMc(`§2\nRelay Bot Connected!\n§uThis Bot relays chat between MC and DC\n§2`)
             setAntiAfkPosition(this.client, {
                 X: Params.Position.X,
                 Y: Params.Position.Y,
@@ -94,8 +95,14 @@ export class Minecraft {
         return new Minecraft(destinationData, authDir, discord);
     }
 
-    async sendMc(author: string, content: string) {
-        const message = `§2${author}: §f${content}`
+    async sendMc(content: string, author?: string) {
+        let message = "";
+        if (author) {
+            message = `§2${author}: §f${content}`
+        } else {
+            message = content;
+        }
+
         this.client.write("CommandRequest", {
             Command: `/me ${message}`,
             Origin: {
