@@ -8,6 +8,8 @@ export interface config {
     discordRelayChannel: string
 
     authDir: string
+
+    ignoredMessages: string[]
 }
 
 export interface Destination {

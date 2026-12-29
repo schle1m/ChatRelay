@@ -32,6 +32,7 @@ export class Discord {
 
     async sendRelayChat(message?: string) {
         if (!message || !this.relayChannel) return;
+        if (this.config.ignoredMessages.includes(message)) return;
         const embed = new EmbedBuilder()
             .setDescription(message)
             .setColor("Random");
