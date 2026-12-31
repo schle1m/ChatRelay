@@ -2,6 +2,7 @@ import type { Transport } from "../proto";
 
 export interface config {
     realmCode: string;
+    realmId: number
 
     discordToken: string;
     discordClientId: string
