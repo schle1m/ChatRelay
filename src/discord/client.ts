@@ -2,6 +2,7 @@ import { Client, EmbedBuilder, TextChannel } from "discord.js";
 import { config } from "../types";
 import RealmApi from "realmapi.js";
 import ping from "./cmds/ping";
+import stats from "./cmds/stats";
 import { registerCommands } from "./commands";
 
 export interface Discord {
@@ -24,7 +25,7 @@ export class Discord {
         this.realmId = config.realmId
         this.base = new EmbedBuilder().setColor("Purple").setAuthor({iconURL: "https://cdn.discordapp.com/icons/1411701112066670682/b9e1b0c0d0e5b1d4e00a672c12ae18af.webp?size=1024", name: "Nebula Bot" })
 
-        const commands = [ping];
+        const commands = [ping, stats];
         this.client.on("interactionCreate", async (interaction) => {
             if (!interaction.isChatInputCommand()) return;
             const command = commands.find((entry) => entry.cmd.name === interaction.commandName);
@@ -50,7 +51,7 @@ export class Discord {
         await registerCommands(
             this.config.discordToken,
             this.config.discordClientId,
-            [ping],
+            [ping, stats],
         );
     }
 
