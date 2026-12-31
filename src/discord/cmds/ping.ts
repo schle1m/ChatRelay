@@ -1,12 +1,11 @@
-import { EmbedBuilder } from "discord.js";
 import type { Command } from "../commands";
 
 const ping: Command = {
     cmd: { name: "ping", desc: "ping the bot" },
 
-    async run(_client, interaction, realmApi, config) {
+    async run(_client, interaction, realmApi, config, base) {
         const start = Date.now()
-        await interaction.deferReply({flags: 1 << 6});
+        await interaction.deferReply();
         const ping = Date.now() - start;
 
         let succes = false;
@@ -16,10 +15,11 @@ const ping: Command = {
         if (ipRes.status === 200) {
             succes = true;
         }
-        const embed = new EmbedBuilder().setTitle("Pong!")
+        const embed = base.setTitle("Pong!")
             .setDescription(`**Response Time:** \`${ping}ms\`\n` +
                 `**Realm Status:** \`${succes ? "Online" : "Offline"}\`\n\n` +
                 (succes ? `**Realm Response Time:** \`${realmPing}ms\`` : ""))
+            .setFooter({text: "RealmData via Connection Info fetch"})
         interaction.editReply({embeds: [embed]})
         return;
     },

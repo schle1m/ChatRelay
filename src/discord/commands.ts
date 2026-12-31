@@ -1,4 +1,4 @@
-import { REST, Routes,
+import { EmbedBuilder, REST, Routes,
     SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder, } from "discord.js";
 import RealmApi from "realmapi.js";
 import { config } from "../types";
@@ -6,7 +6,7 @@ import { config } from "../types";
 export interface Command {
     cmd: { name: string; desc: string; };
     build?: (cmd: SlashCommandOptionsOnlyBuilder) => SlashCommandOptionsOnlyBuilder | void;
-    run: (client: import("discord.js").Client, interaction: import("discord.js").ChatInputCommandInteraction, realmApi: RealmApi, config: config) => Promise<void> | void;
+    run: (client: import("discord.js").Client, interaction: import("discord.js").ChatInputCommandInteraction, realmApi: RealmApi, config: config, base: EmbedBuilder) => Promise<void> | void;
 }
 export function createCommandBuilder(command: Command) {
     const builder = new SlashCommandBuilder().setName(command.cmd.name).setDescription(command.cmd.desc);
