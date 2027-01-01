@@ -82,6 +82,7 @@ export class Minecraft {
         })
 
     this.discord.client.on("messageCreate", async (message) => {
+        if (message.channelId !== this.config.discordRelayChannel) return;
         if (message.author && (message.content || message.attachments.size)) {
             let content = message.content
             if (content.startsWith("https://")) {
