@@ -10,7 +10,6 @@ const stats: Command = {
         const info = await realmApi.getInfo(config.realmId)
 
         const realm = info.json as baseRealm | RealmFull;
-        console.log(realm)
         const members = realm.players?.length
 
         const embed = base.setTitle(`Stats ${realm.name}`).setDescription(
