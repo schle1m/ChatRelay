@@ -7,8 +7,10 @@ export interface config {
     discordToken: string;
     discordClientId: string
     discordRelayChannel: string
+    discordRole?: string
 
     authDir: string
+    RAPIauthDir: string
 
     ignoredMessages: string[]
 }

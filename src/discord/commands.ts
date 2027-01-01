@@ -4,7 +4,7 @@ import RealmApi from "realmapi.js";
 import { config } from "../types";
 
 export interface Command {
-    cmd: { name: string; desc: string; };
+    cmd: { name: string; desc: string; restrict?: boolean | false };
     build?: (cmd: SlashCommandOptionsOnlyBuilder) => SlashCommandOptionsOnlyBuilder | void;
     run: (client: import("discord.js").Client, interaction: import("discord.js").ChatInputCommandInteraction, realmApi: RealmApi, config: config, base: EmbedBuilder) => Promise<void> | void;
 }

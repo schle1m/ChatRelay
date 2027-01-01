@@ -11,6 +11,7 @@ const ping: Command = {
         let succes = false;
         const start2 = Date.now();
         const ipRes = await realmApi.getIp(config.realmId)
+        console.log(ipRes)
         const realmPing = Date.now() - start2
         if (ipRes.status === 200) {
             succes = true;

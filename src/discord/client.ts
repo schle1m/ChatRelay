@@ -3,6 +3,8 @@ import { config } from "../types";
 import RealmApi from "realmapi.js";
 import ping from "./cmds/ping";
 import stats from "./cmds/stats";
+import open from "./cmds/open";
+import close from "./cmds/close";
 import { registerCommands } from "./commands";
 
 export interface Discord {
@@ -25,11 +27,26 @@ export class Discord {
         this.realmId = config.realmId
         this.base = new EmbedBuilder().setColor("Purple").setAuthor({iconURL: "https://cdn.discordapp.com/icons/1411701112066670682/b9e1b0c0d0e5b1d4e00a672c12ae18af.webp?size=1024", name: "Nebula Bot" })
 
-        const commands = [ping, stats];
+        const commands = [ping, stats, open, close];
         this.client.on("interactionCreate", async (interaction) => {
             if (!interaction.isChatInputCommand()) return;
+            if (!interaction.inGuild()) return;
             const command = commands.find((entry) => entry.cmd.name === interaction.commandName);
-            if (command) await command.run(this.client, interaction, this.realmApi, this.config, this.base);
+            if (!command) return;
+
+            if (command.cmd.restrict) {
+                const member = interaction.inGuild() ? interaction.member : null;
+                const hasRole = Boolean(this.config.discordRole && member && (
+                    Array.isArray(member.roles) ? member.roles.includes(this.config.discordRole) : member.roles.cache.has(this.config.discordRole)
+                ));
+                if (!hasRole) {
+                    const emd = this.base.setTitle("Missing Permissions").setColor("DarkRed")
+                    return interaction.reply({embeds: [emd]})
+                    return;
+                }
+            }
+
+            await command.run(this.client, interaction, this.realmApi, this.config, this.base);
         })
 
         this.client.on("clientReady", async () => {
@@ -51,7 +68,7 @@ export class Discord {
         await registerCommands(
             this.config.discordToken,
             this.config.discordClientId,
-            [ping, stats],
+            [ping, stats, open, close],
         );
     }
 
