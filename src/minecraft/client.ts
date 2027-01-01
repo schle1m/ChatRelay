@@ -2,12 +2,11 @@ import { createClient } from "../../proto";
 import type { Client, Transport } from "../../proto";
 import { getDestination } from "../../proto/common/util";
 import version from "../../proto/src/protocol/version.json";
-import { Titles, Authflow } from "prismarine-auth";
+import prismarineAuth = require("prismarine-auth");
 import type { Discord as DiscordClient } from "../discord/client";
 import type {config, Destination} from "../types"
 import createMessage from "./createMsg"
 import { setAntiAfkPosition, startAntiAfk } from "./util/antiAfk";
-
 type GetDestination = (input: any) => Promise<Destination>;
 
 const getDes = getDestination as GetDestination;
@@ -25,10 +24,10 @@ export class Minecraft {
             host: destinationData.host,
             port: destinationData.port,
             scheme: destinationData.scheme,
-            profilesFolder: authDir, authTitle: Titles.MinecraftIOS, deviceType: "iOS", flow: "sisu",
+            profilesFolder: authDir, authTitle: prismarineAuth.Titles.MinecraftIOS, deviceType: "iOS", flow: "sisu",
             protocolVersion: destinationData.protocolVersion ?? version.protocolVersion,
             version: destinationData.version ?? version.gameVersion,
-            authflow: new Authflow(undefined, authDir, { flow: "sisu", authTitle: Titles.MinecraftIOS,
+            authflow: new prismarineAuth.Authflow(undefined, authDir, { flow: "sisu", authTitle: prismarineAuth.Titles.MinecraftIOS,
                 deviceType: "iOS", }, (d) => { console.log(d.message)}),
             transport: destinationData.transport,
             networkId: destinationData.networkId,
@@ -82,12 +81,16 @@ export class Minecraft {
             }
         })
 
-        this.discord.client.on("messageCreate", async (message) => {
-            if (message.channelId !== this.discord.config.discordRelayChannel) return;
-            if (message.author && message.content) {
-                await this.sendMc(message.content, message.author.username)
+    this.discord.client.on("messageCreate", async (message) => {
+        if (message.author && (message.content || message.attachments.size)) {
+            let content = message.content
+            if (content.startsWith("https://")) {
+                await this.sendMc("[link / gif]", message.author.username)
+                return;
             }
-        })
+            await this.sendMc(content, message.author.username)
+        }
+    })
     }
     static async create(destinationInput: any, authDir: string, discord: DiscordClient): Promise<Minecraft> {
         const destinationData = await getDes(destinationInput);

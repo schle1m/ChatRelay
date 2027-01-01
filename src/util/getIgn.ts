@@ -1,4 +1,6 @@
-import { Authflow, Titles } from "prismarine-auth"
+import prismarineAuth = require("prismarine-auth")
+
+type Authflow = InstanceType<typeof prismarineAuth.Authflow>
 
 interface XboxProfileResponse {
     profileUsers?: {
@@ -7,23 +9,14 @@ interface XboxProfileResponse {
     }[]
 }
 
-export async function getXuid(
-    auth: Authflow | string,
-    ign: string
-): Promise<string | null | number> {
-    const flow = typeof auth === "string"
-        ? new Authflow(undefined, auth, {
+export async function getXuid(auth: Authflow | string, ign: string): Promise<string | null | number> {
+    const flow = typeof auth === "string" ? new prismarineAuth.Authflow(undefined, auth, {
             flow: "sisu",
-            authTitle: Titles.MinecraftIOS,
+            authTitle: prismarineAuth.Titles.MinecraftIOS,
             deviceType: "iOS",
-        })
-        : auth
-
-    const token = await flow.getXboxToken("http://xboxlive.com")
-
-    const response = await fetch(
-        `https://profile.xboxlive.com/users/gt(${encodeURIComponent(ign)})/profile/settings?settings=Gamertag`,
-        {
+        }) : auth
+    const token = await flow.getXboxToken("http://xboxlive.com");
+    const response = await fetch(`https://profile.xboxlive.com/users/gt(${encodeURIComponent(ign)})/profile/settings?settings=Gamertag`, {
             headers: {
                 authorization: `XBL3.0 x=${token.userHash};${token.XSTSToken}`,
                 "x-xbl-contract-version": "2",
@@ -33,13 +26,10 @@ export async function getXuid(
     )
 
     if (response.status !== 200) {
-        console.log(
-            `Response not 200: ${response.status} ${response.statusText}, getXuid()`
-        )
-        return response.status
+        console.log(`Response not 200: ${response.status} ${response.statusText}, getXuid()`)
+        return response.status;
     }
 
     const data = await response.json() as XboxProfileResponse
-
     return data.profileUsers?.[0]?.id ?? null
 }
